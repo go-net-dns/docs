@@ -38,7 +38,9 @@ ssh-keygen -t ed25519 -N "" -f admin_key
 cp admin_key.pub authorized_keys
 ```
 
-This key has no passphrase, so keep the file `admin_key` private.
+This is for a first key: `cp` replaces an existing list. To accept another key,
+add its public line to `authorized_keys`. The key made here has no passphrase,
+so keep the file `admin_key` private.
 
 SSH user certificates are accepted with `trusted_user_ca_keys_file` together
 with `authorized_emails_file`. Plain keys and certificates can be enabled at the
