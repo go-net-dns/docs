@@ -10,12 +10,12 @@ configuration, over UDP and TCP, and does not forward client queries.
 
 dnsd has no release yet, so build it from source. Its module path is `dnsd`,
 which rules out `go install` with a repository URL. These pages describe commit
-`9dce143893e1bf3f4ca8464d6a0ddfbe208dcd2d`, built with Go 1.27.5.
+`70aec5235e326b1e968e7e611218797e652392cb`, built with Go 1.27.5.
 
 ```sh
 git clone https://github.com/go-net-dns/dnsd.git
 cd dnsd
-git checkout 9dce143893e1bf3f4ca8464d6a0ddfbe208dcd2d
+git checkout 70aec5235e326b1e968e7e611218797e652392cb
 go build -o dnsd .
 ```
 

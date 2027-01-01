@@ -10,7 +10,7 @@ into subdirectories. The one exception is `dyndns/`, which holds
 ## Server block
 
 There is exactly one `server` block. The dnsd repository has a
-[complete example](https://github.com/go-net-dns/dnsd/blob/9dce143893e1bf3f4ca8464d6a0ddfbe208dcd2d/etc/dnsd/dnsd.hcl)
+[complete example](https://github.com/go-net-dns/dnsd/blob/70aec5235e326b1e968e7e611218797e652392cb/etc/dnsd/dnsd.hcl)
 to start from. The block needs:
 
 - `dns`: at least one `bind` (`addr`, `port`), each with a `query` and a
@@ -32,10 +32,11 @@ A zone lists the labels of its records. The label of a `record` block is also
 its name, relative to the zone: `@` is the top of the zone, and a label with a
 trailing dot is a full name.
 
-No two records may share a label. To hold two records at one name, write the
-name two ways, as `@` and `example.com.`, or `www` and `www.example.com.` below.
-If you started from the complete example, replace its `zone` and `record` blocks
-with these: it already has an `example.com.` zone and a `www` record.
+No two records of the configuration files may share a label. To hold two
+records at one name, write the name two ways, as `@` and `example.com.`, or
+`www` and `www.example.com.` below. If you started from the complete example,
+replace its `zone` and `record` blocks with these: it already has an
+`example.com.` zone and a `www` record.
 
 ```hcl
 zone "example.com." {
@@ -141,6 +142,6 @@ move to a newer commit:
    with [how it answers]({{< relref "/dnsd/answering" >}}).
 
 Answers for missing names, missing types, aliases, `*` records and delegations
-follow the rules on that page as of commit `9dce143`. A zone without an SOA
+follow the rules on that page as of commit `70aec52`. A zone without an SOA
 record sends none with its negative answers, and refuses zone transfers with
 `SERVFAIL`.

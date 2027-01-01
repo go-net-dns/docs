@@ -75,7 +75,11 @@ Keep in mind:
 
 - An update only adds records. It cannot replace or delete one. To remove an
   update, delete its file in `dyndns/` and restart dnsd.
-- Use a record label only once.
+- Use a record label only once in an update. Another update can use it again, to
+  give the same name a second address for example.
+- A zone lists records of the same update only, not those of the configuration
+  files.
+- Send an update once. Sent again, it adds the same records a second time.
 - Restart dnsd after an update that adds a new zone.
 
 ## ACME DNS-01 challenges
