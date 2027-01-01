@@ -3,7 +3,7 @@ title: "Known limits"
 weight: 4
 ---
 
-As of commit `9dce143`:
+As of commit `70aec52`:
 
 - **No UDP truncation and no EDNS size handling.** dnsd does not shorten a
   large UDP answer or set the `TC` flag, and does not read the buffer size a
