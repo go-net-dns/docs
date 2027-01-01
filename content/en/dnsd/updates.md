@@ -30,8 +30,19 @@ server {
 ```
 
 Requests are signed with an SSH key. `authorized_keys_file` lists the accepted
-public keys. SSH user certificates are accepted instead with
-`trusted_user_ca_keys_file` together with `authorized_emails_file`.
+public keys. To make a key and accept it, in the directory dnsd is started from
+(a relative path is read from there):
+
+```sh
+ssh-keygen -t ed25519 -N "" -f admin_key
+cp admin_key.pub authorized_keys
+```
+
+This key has no passphrase, so keep the file `admin_key` private.
+
+SSH user certificates are accepted with `trusted_user_ca_keys_file` together
+with `authorized_emails_file`. Plain keys and certificates can be enabled at the
+same time.
 
 Keep the gRPC and ACME listeners on a loopback address or a trusted network.
 

@@ -10,7 +10,11 @@ such as `_sip._tcp.example.com`. It is licensed under BSD-3-Clause.
 
 ```sh
 go get github.com/go-net-dns/dnsname@v0.1.0
+go get github.com/go-net-dns/dnsname/idn@v0.1.0
 ```
+
+The second line is needed only by programs that import the `idn` package, as
+the example below does.
 
 ## Example
 

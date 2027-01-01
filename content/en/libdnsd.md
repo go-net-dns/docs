@@ -25,6 +25,10 @@ This program sends the [update]({{< relref "/dnsd/updates" >}}) in
 `add-host.hcl` and asks for an ACME token, signing with the key in `admin_key`,
 whose public half is in dnsd's `authorized_keys`.
 
+It is the same update as in the [dnsctl example]({{< relref "/dnsctl" >}}), and
+a record label can be used only once. If you already sent it, first delete its
+file in `dyndns/` and restart dnsd.
+
 ```go
 // Command submit sends a dynamic update to dnsd and asks for an ACME token.
 package main

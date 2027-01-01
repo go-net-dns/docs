@@ -9,12 +9,15 @@ into subdirectories. The one exception is `dyndns/`, which holds
 
 ## Server block
 
-There is exactly one `server` block. It needs:
+There is exactly one `server` block. The dnsd repository has a
+[complete example](https://github.com/go-net-dns/dnsd/blob/9dce143893e1bf3f4ca8464d6a0ddfbe208dcd2d/etc/dnsd/dnsd.hcl)
+to start from. The block needs:
 
 - `dns`: at least one `bind` (`addr`, `port`), each with a `query` and a
   `transfer` block that both set `allow` and `deny`. `deny` is checked first;
   an empty `allow` allows everyone. A refused client gets `REFUSED`.
-- `dns.upstream`: a `keepalive` block and at least one `group` with an
+- `dns.upstream`: a `keepalive` block (`interval_seconds`, `window_seconds`,
+  `timeout_seconds`, each above 0) and at least one `group` with an
   `endpoint`. Upstreams are asked only for the IPv4 addresses of SRV targets
   that have no local A record, and are probed to report readiness.
 - `health`: `addr`, `port`, `allow`, `deny`. It serves `/healthz` and
@@ -103,7 +106,7 @@ the zone.
 | PTR | `ptr` |
 | TXT | `text` or `texts` |
 | SOA | `mname`, `rname`, `serial`, `refresh`, `retry`, `expire`, `minimum` |
-| SRV | `port`, `priority`, `weight`, and `target` blocks with `name` |
+| SRV | `port`, `priority`, `weight`, and `target` blocks with `name` and, optionally, their own `port`, `priority`, `weight` |
 | CERT | `cert_type`, `key_tag`, `algorithm`, `certificate` |
 | RP | `mbox`, `txtdname` |
 | SSHFP | `algorithm`, `fp_type`, `fingerprint` |
@@ -122,7 +125,8 @@ record "web" {
 ```
 
 A `*.vars.hcl` file in the same directory overrides defaults, and so does an
-environment variable named `DNSD_web_ip`.
+environment variable: `DNSD_` followed by the name in upper case, here
+`DNSD_WEB_IP`.
 
 ## Upgrade notes
 

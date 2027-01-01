@@ -33,10 +33,10 @@ The server is set with `--grpc-addr` (default `127.0.0.1`) and `--grpc-port`
 (default `50051`). The key comes from `--ssh-key`, or else the first key of the
 SSH agent.
 
-The same settings can be written in `~/.config/dnsctl/dnsctl.hcl` or
-`/etc/dnsctl.hcl` (`grpc_addr`, `grpc_port`, `ssh_key`, `ssh_agent`) or in the
-variables `DNSCTL_GRPC_ADDR`, `DNSCTL_GRPC_PORT`, `DNSCTL_SSH_KEY` and
-`DNSCTL_SSH_AGENT`.
+The same settings can be written in a file (`grpc_addr`, `grpc_port`, `ssh_key`,
+`ssh_agent`) or in the variables `DNSCTL_GRPC_ADDR`, `DNSCTL_GRPC_PORT`,
+`DNSCTL_SSH_KEY` and `DNSCTL_SSH_AGENT`. dnsctl reads `/etc/dnsctl.hcl` if it
+exists, and otherwise `~/.config/dnsctl/dnsctl.hcl`; it never reads both.
 
 ## Example
 
