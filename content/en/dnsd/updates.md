@@ -3,11 +3,8 @@ title: "Dynamic updates and ACME"
 weight: 3
 ---
 
-{{< callout type="warning" >}}
-dnsctl v0.0.3, and libdnsd's signing functions at commit `2cf2c0f`, sign in a
-form that dnsd at `9dce143` refuses. To send an update today, sign as the
-[libdnsd example]({{< relref "/libdnsd" >}}) does.
-{{< /callout >}}
+Send updates with [dnsctl]({{< relref "/dnsctl" >}}) or, from a Go program,
+with [libdnsd]({{< relref "/libdnsd" >}}).
 
 ## Enable
 
@@ -36,8 +33,7 @@ Requests are signed with an SSH key. `authorized_keys_file` lists the accepted
 public keys. SSH user certificates are accepted instead with
 `trusted_user_ca_keys_file` together with `authorized_emails_file`.
 
-The gRPC and ACME listeners do not use TLS, and a signature covers only the
-signed text. Keep them on a loopback or otherwise protected network.
+Keep the gRPC and ACME listeners on a loopback address or a trusted network.
 
 ## Updates
 
@@ -66,11 +62,8 @@ Keep in mind:
 
 - An update only adds records. It cannot replace or delete one. To remove an
   update, delete its file in `dyndns/` and restart dnsd.
-- An update that reuses a record label is accepted, but dnsd then refuses to
-  start with `duplicate record id`. Use a new label each time, and delete the
-  extra file if this happened.
-- A zone that did not exist when dnsd started is saved, but queries for it get
-  `REFUSED` until the next restart.
+- Use a record label only once.
+- Restart dnsd after an update that adds a new zone.
 
 ## ACME DNS-01 challenges
 
@@ -78,20 +71,20 @@ A token is created for one name through gRPC. A client then sets and removes
 the TXT value over HTTP with that token:
 
 ```console
-$ curl -si -X POST http://127.0.0.1:8082/present -H 'Authorization: Bearer 1a9b37a3ebdc6974e70a7dbbe280c1bed01cf38423b20bb14d49dc5d87c80c83' -d '{"fqdn":"_acme-challenge.example.com.","value":"challenge-value"}'
+$ curl -si -X POST http://127.0.0.1:8082/present -H 'Authorization: Bearer 1cb2e674b77540193916977b768faa9a9d26566f9cd50fb57589b0d87cc7fb1a' -d '{"fqdn":"_acme-challenge.example.com.","value":"challenge-value"}'
 HTTP/1.1 200 OK
 Content-Type: application/json
-Date: Fri, 01 Jan 2027 05:23:24 GMT
+Date: Fri, 01 Jan 2027 05:55:38 GMT
 Content-Length: 88
 
 {"status":"presented","owner":"_acme-challenge.example.com.","value":"challenge-value"}
 
 $ dig @127.0.0.1 -p 8053 +norecurse +noedns +short _acme-challenge.example.com TXT
 "challenge-value"
-$ curl -si -X POST http://127.0.0.1:8082/cleanup -H 'Authorization: Bearer 1a9b37a3ebdc6974e70a7dbbe280c1bed01cf38423b20bb14d49dc5d87c80c83' -d '{"fqdn":"_acme-challenge.example.com.","value":"challenge-value"}'
+$ curl -si -X POST http://127.0.0.1:8082/cleanup -H 'Authorization: Bearer 1cb2e674b77540193916977b768faa9a9d26566f9cd50fb57589b0d87cc7fb1a' -d '{"fqdn":"_acme-challenge.example.com.","value":"challenge-value"}'
 HTTP/1.1 200 OK
 Content-Type: application/json
-Date: Fri, 01 Jan 2027 05:23:24 GMT
+Date: Fri, 01 Jan 2027 05:55:38 GMT
 Content-Length: 86
 
 {"status":"cleaned","owner":"_acme-challenge.example.com.","value":"challenge-value"}

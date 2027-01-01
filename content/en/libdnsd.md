@@ -7,19 +7,16 @@ libdnsd is a Go library for programs that talk to
 [dnsd]({{< relref "/dnsd" >}}). It holds the request and response types, the
 gRPC calls, and two name helpers (`NormalizeName`, `AcmeChallengeFQDN`).
 
-{{< callout type="warning" >}}
-At commit `2cf2c0f`, `SignString`, `SignPayloadWithPrivateKey`,
-`SignPayloadWithAgent` and `BuildDynamicSubmitRequest` produce signatures that
-dnsd at `9dce143` refuses. Sign with `golang.org/x/crypto/ssh` as below, and
-use libdnsd for the types and the calls.
-{{< /callout >}}
+It also signs requests with an SSH key file or the SSH agent (`SignString`,
+`SignPayloadWithPrivateKey`, `SignPayloadWithAgent`,
+`BuildDynamicSubmitRequest`).
 
 ## Install
 
 libdnsd has no release tag yet:
 
 ```sh
-go get github.com/go-net-dns/libdnsd@2cf2c0fcad33
+go get github.com/go-net-dns/libdnsd@301e5ccbfa54
 ```
 
 ## Example
@@ -33,53 +30,26 @@ whose public half is in dnsd's `authorized_keys`.
 package main
 
 import (
-	"crypto/rand"
-	"encoding/base64"
 	"fmt"
 	"log"
 	"os"
-	"strings"
 
 	"github.com/go-net-dns/libdnsd"
-	"golang.org/x/crypto/ssh"
 )
 
 const target = "127.0.0.1:50051"
 
-// sign returns the public key and the signature of message, both in the form
-// dnsd reads. The signature is the whole SSH signature (format and blob).
-func sign(signer ssh.Signer, message string) (pub, sig string, err error) {
-	s, err := signer.Sign(rand.Reader, []byte(message))
-	if err != nil {
-		return "", "", err
-	}
-	pub = strings.TrimSpace(string(ssh.MarshalAuthorizedKey(signer.PublicKey())))
-	return pub, base64.StdEncoding.EncodeToString(ssh.Marshal(s)), nil
-}
-
 func main() {
-	key, err := os.ReadFile("admin_key")
-	if err != nil {
-		log.Fatal(err)
-	}
-	signer, err := ssh.ParsePrivateKey(key)
-	if err != nil {
-		log.Fatal(err)
-	}
 	payload, err := os.ReadFile("add-host.hcl")
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	pub, sig, err := sign(signer, string(payload))
+	req, err := libdnsd.BuildDynamicSubmitRequest(string(payload), "admin_key", false)
 	if err != nil {
 		log.Fatal(err)
 	}
-	resp, err := libdnsd.SubmitDynamicOverGRPC(target, libdnsd.DynamicSubmitRequest{
-		PayloadHCL: string(payload),
-		PublicKey:  pub,
-		Signature:  sig,
-	})
+	resp, err := libdnsd.SubmitDynamicOverGRPC(target, req)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -87,7 +57,7 @@ func main() {
 
 	name := libdnsd.AcmeChallengeFQDN("*.Example.com")
 	fmt.Println("challenge name:", name)
-	pub, sig, err = sign(signer, "acme-token-create:"+name)
+	pub, sig, err := libdnsd.SignPayloadWithPrivateKey("admin_key", "acme-token-create:"+name)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -107,9 +77,9 @@ Its output against dnsd at `9dce143`, with a throwaway server:
 
 ```console
 $ go run .
-update: {Message:dynamic payload accepted ID:1798780996070109000 Path:conf/dyndns/1798780996070109000.hcl.b64}
+update: {Message:dynamic payload accepted ID:1798782928489093000 Path:conf/dyndns/1798782928489093000.hcl.b64}
 challenge name: _acme-challenge.example.com.
-token: {Token:1a9b37a3ebdc6974e70a7dbbe280c1bed01cf38423b20bb14d49dc5d87c80c83 Message: Path: ID: FQDN:_acme-challenge.example.com.}
+token: {Token:1cb2e674b77540193916977b768faa9a9d26566f9cd50fb57589b0d87cc7fb1a Message: Path: ID: FQDN:_acme-challenge.example.com.}
 $ dig @127.0.0.1 -p 8053 +norecurse +noedns +short api.example.com A
 192.0.2.10
 ```

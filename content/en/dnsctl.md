@@ -6,20 +6,17 @@ weight: 2
 dnsctl is a command-line client for the gRPC interface of
 [dnsd]({{< relref "/dnsd" >}}): it submits updates and manages ACME tokens.
 
-{{< callout type="error" >}}
-dnsctl v0.0.3 cannot authenticate to dnsd at commit `9dce143`: every request is
-refused with `invalid signature format`. Until this is fixed, use
-[libdnsd with your own signature]({{< relref "/libdnsd" >}}).
-{{< /callout >}}
+dnsd needs dnsctl v0.0.4 or later: v0.0.3 is refused with
+`invalid signature format`.
 
 ## Install
 
-Each [release](https://github.com/go-net-dns/dnsctl/releases/tag/v0.0.3) holds
+Each [release](https://github.com/go-net-dns/dnsctl/releases/tag/v0.0.4) holds
 binaries for Linux (amd64, arm64), macOS (arm64) and Windows (amd64, arm64).
 For Linux on amd64:
 
 ```sh
-curl -sSfL -o dnsctl https://github.com/go-net-dns/dnsctl/releases/download/v0.0.3/dnsctl-linux-amd64
+curl -sSfL -o dnsctl https://github.com/go-net-dns/dnsctl/releases/download/v0.0.4/dnsctl-linux-amd64
 chmod +x dnsctl
 ```
 
@@ -44,24 +41,17 @@ variables `DNSCTL_GRPC_ADDR`, `DNSCTL_GRPC_PORT`, `DNSCTL_SSH_KEY` and
 ## Example
 
 Submitting the [update]({{< relref "/dnsd/updates" >}}) from `add-host.hcl`,
-with the v0.0.3 macOS arm64 release binary against dnsd at `9dce143`:
+then creating and listing an ACME token, with dnsctl v0.0.4 against dnsd at
+`9dce143` and a throwaway key and server:
 
 ```console
 $ dnsctl --ssh-key admin_key dyndns submit --file add-host.hcl
-Error: grpc submit failed: rpc error: code = Unknown desc = invalid signature format: ssh: unmarshal error for field Format of type Signature
-Usage:
-  dnsctl dyndns submit [flags]
-
-Flags:
-      --file string   Path to .hcl payload file
-  -h, --help          help for submit
-
-Global Flags:
-      --config string      Path to dnsctl HCL config file
-      --grpc-addr string   gRPC listener address (default "127.0.0.1")
-      --grpc-port uint16   gRPC listener port (default 50051)
-      --ssh-agent          Allow using ssh-agent when --ssh-key is not provided (default true)
-      --ssh-key string     Path to SSH private key (if omitted, uses ssh-agent)
-
-2027/01/01 06:24:32 grpc submit failed: rpc error: code = Unknown desc = invalid signature format: ssh: unmarshal error for field Format of type Signature
+id: 1798782912004961000
+path: conf/dyndns/1798782912004961000.hcl.b64
+dynamic payload accepted
+$ dnsctl --ssh-key admin_key acme token create --fqdn example.com
+token: d16a37903a35e87719c829f548f22905f4d9e9c0162a3bd680d10de0bc5e55c0
+fqdn:  _acme-challenge.example.com.
+$ dnsctl --ssh-key admin_key acme token list
+d16a37903a35e87719c829f548f22905f4d9e9c0162a3bd680d10de0bc5e55c0  _acme-challenge.example.com.
 ```
