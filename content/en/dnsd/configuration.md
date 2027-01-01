@@ -10,7 +10,7 @@ into subdirectories. The one exception is `dyndns/`, which holds
 ## Server block
 
 There is exactly one `server` block. The dnsd repository has a
-[complete example](https://github.com/go-net-dns/dnsd/blob/70aec5235e326b1e968e7e611218797e652392cb/etc/dnsd/dnsd.hcl)
+[complete example](https://github.com/go-net-dns/dnsd/blob/88700b711143142008ef4db182114af18e89545a/etc/dnsd/dnsd.hcl)
 to start from. The block needs:
 
 - `dns`: at least one `bind` (`addr`, `port`), each with a `query` and a
@@ -142,6 +142,6 @@ move to a newer commit:
    with [how it answers]({{< relref "/dnsd/answering" >}}).
 
 Answers for missing names, missing types, aliases, `*` records and delegations
-follow the rules on that page as of commit `70aec52`. A zone without an SOA
+follow the rules on that page as of commit `88700b7`. A zone without an SOA
 record sends none with its negative answers, and refuses zone transfers with
 `SERVFAIL`.
