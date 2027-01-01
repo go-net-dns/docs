@@ -46,6 +46,10 @@ SSH user certificates are accepted with `trusted_user_ca_keys_file` together
 with `authorized_emails_file`. Plain keys and certificates can be enabled at the
 same time.
 
+An RSA key must sign with `rsa-sha2-256` or `rsa-sha2-512`, and so must an RSA
+authority that signs certificates. dnsd refuses SHA-1 signatures (`ssh-rsa`).
+dnsctl signs with SHA-2 since `v0.0.4`.
+
 Keep the gRPC and ACME listeners on a loopback address or a trusted network.
 
 ## Updates
@@ -80,7 +84,14 @@ Keep in mind:
 - A zone lists records of the same update only, not those of the configuration
   files.
 - Send an update once. Sent again, it adds the same records a second time.
-- Restart dnsd after an update that adds a new zone.
+- An update can change only the zones of the configuration files and names below
+  them. With `example.com.` configured, an update can add the zone
+  `lab.example.com.`, which answers at once, but not `example.net.`. If any part
+  of an update is outside, dnsd refuses all of it and saves nothing.
+- The same rule applies to saved updates when dnsd starts. If one is outside the
+  configured zones, dnsd does not start and the error names its file. Add the
+  zone to the configuration, or move the file out of `dyndns/`. Check this before
+  you upgrade from an older commit.
 
 ## ACME DNS-01 challenges
 
@@ -110,3 +121,8 @@ Content-Length: 86
 The token above belonged to a throwaway server. Tokens are saved in
 `acme-tokens/` inside the configuration directory; the TXT values are kept in
 memory only, so present them again after a restart.
+
+dnsd reads at most 16 KiB of a request body. A JSON object that does not end
+within them is refused with status 400 and `invalid_json`. A client has 10
+seconds to send a whole request. The connection also closes if the answer is not
+finished 10 seconds after the end of the request headers.
