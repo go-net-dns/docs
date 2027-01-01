@@ -1,0 +1,48 @@
+baseURL: "https://go-net-dns.github.io/docs/"
+title: "go-net-dns docs"
+
+# themes/hextra is the tannevaled/hextra fork, pinned to a release tag.
+theme: hextra
+
+defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
+
+languages:
+  en:
+    label: "English"
+    contentDir: content/en
+    weight: 1
+
+enableRobotsTXT: true
+enableGitInfo: true
+
+markup:
+  highlight:
+    noClasses: false
+
+# The content sits at the root, not under a "docs" section: the site is already
+# served at /docs/. Hextra's documentation layout is cascaded instead.
+cascade:
+  - target:
+      path: "/**"
+    params:
+      type: docs
+
+params:
+  description: "Documentation for go-net-dns: the dnsd server, the dnsctl client, and the libdnsd and dnsname libraries."
+  navbar:
+    displayTitle: true
+    displayLogo: true
+    logo:
+      path: logo.svg
+  theme:
+    default: system
+    displayToggle: true
+  footer:
+    enable: true
+    displayCopyright: false
+    displayPoweredBy: false
+  editURL:
+    # Hextra appends the page's path relative to content/, which starts with en/.
+    enable: true
+    base: "https://github.com/go-net-dns/docs/edit/main/content"
