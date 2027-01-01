@@ -11,12 +11,12 @@ dnsd needs dnsctl v0.0.4 or later: v0.0.3 is refused with
 
 ## Install
 
-Each [release](https://github.com/go-net-dns/dnsctl/releases/tag/v0.0.4) holds
+Each [release](https://github.com/go-net-dns/dnsctl/releases/tag/v0.0.5) holds
 binaries for Linux (amd64, arm64), macOS (arm64) and Windows (amd64, arm64).
 For Linux on amd64:
 
 ```sh
-curl -sSfL -o dnsctl https://github.com/go-net-dns/dnsctl/releases/download/v0.0.4/dnsctl-linux-amd64
+curl -sSfL -o dnsctl https://github.com/go-net-dns/dnsctl/releases/download/v0.0.5/dnsctl-linux-amd64
 chmod +x dnsctl
 ```
 
@@ -26,8 +26,13 @@ chmod +x dnsctl
 dnsctl dyndns submit --file FILE
 dnsctl acme token create --fqdn NAME
 dnsctl acme token list
-dnsctl acme token revoke --token TOKEN
+dnsctl acme token revoke --token-file FILE
 ```
+
+`--token-file` needs v0.0.5 or later. The file holds the token and nothing else:
+copy only the value from the output of `create`. With `--token-file -`, dnsctl
+reads the token from standard input. `--token TOKEN` also works, but other users
+of the machine can see the token in the process list.
 
 The server is set with `--grpc-addr` (default `127.0.0.1`) and `--grpc-port`
 (default `50051`). The key comes from `--ssh-key`, or else the first key of the

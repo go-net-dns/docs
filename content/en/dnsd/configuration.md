@@ -33,7 +33,9 @@ its name, relative to the zone: `@` is the top of the zone, and a label with a
 trailing dot is a full name.
 
 No two records may share a label. To hold two records at one name, write the
-name two ways, as `@` and `example.com.`, or `www` and `www.example.com.` below:
+name two ways, as `@` and `example.com.`, or `www` and `www.example.com.` below.
+If you started from the complete example, replace its `zone` and `record` blocks
+with these: it already has an `example.com.` zone and a `www` record.
 
 ```hcl
 zone "example.com." {
